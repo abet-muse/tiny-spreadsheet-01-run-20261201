@@ -1,13 +1,13 @@
 import*as F from'fs'
 const er=c=>({e:c}),ie=v=>v?.e,EV=er('#VALUE!'),EA=er('#N/A'),EN=er('#NUM!'),ED=er('#DIV/0!'),EF=er('#REF!'),EM=er('#NAME?'),
-fin=x=>isFinite(x)?x:EN,N=v=>typeof v=='number',S=v=>typeof v=='string',B=v=>typeof v=='boolean',
+fin=x=>Number.isFinite(x)?x:EN,N=v=>typeof v=='number',S=v=>typeof v=='string',B=v=>typeof v=='boolean',
 NR=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/,
 tn=v=>N(v)?v:v==null?0:ie(v)?v:B(v)?v?1:0:((m=NR.exec(v))=>m?m[2]?+m[1]/100:+m[1]:EV)(),
 tt=v=>S(v)?v:v==null?'':ie(v)?v:B(v)?v?'TRUE':'FALSE':v==0?'0':String(+v.toPrecision(15)),
 tb=v=>B(v)?v:ie(v)?v:v==null?false:N(v)?v!=0:(u=>u=='TRUE'?true:u=='FALSE'?false:EV)(v.toUpperCase()),
 rk=v=>N(v)?0:S(v)?1:2,df=v=>N(v)?0:S(v)?'':false,
 ord=(a,b)=>{if(a==null||b==null){if(a==null&&b==null)return 0;if(a==null)a=df(b);else b=df(a)}const x=rk(a),y=rk(b);if(x!=y)return x<y?-1:1;if(x==1){a=a.toLowerCase();b=b.toLowerCase()}return a<b?-1:a>b?1:0},
-wh=v=>ie(v)?v:v|0,
+wh=v=>ie(v)?v:v>>0,
 TR=/\s*(?:(\d+(?:\.\d+)?)|("[^"]*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![A-Za-z0-9_.(])|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
 let T,P,C,Y,G;
 const tk=s=>{const o=[];let m;TR.lastIndex=0;while(m=TR.exec(s))o.push(m[1]?[0,+m[1]]:m[2]?[1,m[2].slice(1,-1)]:m[3]?[2,m[3].replaceAll('$','')]:m[4]?[3,m[4].toUpperCase()]:m[5]);return o},
@@ -33,9 +33,9 @@ VLOOKUP:as=>{const h=vh(as);if(!Array.isArray(h))return h;const[v,q]=h,c=wh(tn(a
 INDEX:as=>{const q=as[0][1];if(!q)return EV;let w=wh(tn(as[1][0]()));if(ie(w))return w;let c=1;if(as.length==3){c=wh(tn(as[2][0]()));if(ie(c))return c}else if(q[1]==q[3]&&q[2]>q[0]){c=w;w=1}if(w<1||c<1)return EV;if(w>q[3]-q[1]+1||c>q[2]-q[0]+1)return EF;return cv(q[0]+c-1,q[1]+w-1)},
 MATCH:as=>{const h=vh(as);if(!Array.isArray(h))return h;const[v,q]=h;let t=1;if(as.length==3){t=wh(tn(as[2][0]()));if(ie(t))return t;t=Math.sign(t)}if(q[1]!=q[3]&&q[0]!=q[2])return EA;const k=lk(v,co(q),t);return k<0?EA:k+1},
 CONCAT:as=>{let s='';for(const a of as){const q=a[1];for(const v of q?co(q):[a[0]()]){const t=tt(v);if(ie(t))return t;s+=t}}return s},
-LEFT:as=>sd(as,1),RIGHT:as=>sd(as,0),
+RIGHT:as=>sd(as,0),LEFT:as=>sd(as,1),
 LEN:as=>{const t=tt(as[0][0]());return ie(t)?t:t.length},
-DATE:as=>{const p=as.map(a=>wh(tn(a[0]())));for(const x of p)if(ie(x))return x;if(p[0]<1900||p[0]>9999)return EN;const m=p[0]*12+p[1]-1,y=m/12|0,s=Date.UTC(y,m-y*12,1)/864e5+p[2]+25568;return s<61||s>2958465?EN:s},
+DATE:as=>{const p=as.map(a=>wh(tn(a[0]())));for(const x of p)if(ie(x))return x;if(p[0]<1900||p[0]>9999)return EN;const mm=p[0]*12+p[1]-1,y=mm/12|0,s=Date.UTC(y,mm-y*12,1)/864e5+p[2]+25568;return s<61||s>2958465?EN:s},
 YEAR:as=>pt(as,0),MONTH:as=>pt(as,1),DAY:as=>pt(as,2)},
 fv=v=>ie(v)?v.e:B(v)?v?'TRUE':'FALSE':S(v)?JSON.stringify(v):v==null?'0':String(v),
 solve=text=>{C=new Map();const F=[];for(const line of text.split('\n')){if(!line)continue;const t=line.indexOf('\t'),s=line.slice(t+1),ref=line.slice(0,t),[c,r]=cr(ref);if(s[0]=='='){const[f,g]=parse(s.slice(1));C.set(r*32+c,[1,f,undefined]);F.push([ref,c,r,g])}else C.set(r*32+c,[0,s[0]=="'"?s.slice(1):s=='TRUE'?true:s=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s])}
